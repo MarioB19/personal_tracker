@@ -633,6 +633,53 @@ export function computeMonthProgress(
   });
 }
 
+export interface MonthBalance {
+  month: number;
+  personalIncome: number;
+  /** Gastos personales, puntuales y deudas: todo lo que no es del negocio. */
+  personalSpend: number;
+  personalBalance: number;
+  businessIncome: number;
+  businessSpend: number;
+  businessBalance: number;
+  /** Balance total planeado del mes: personal + negocio. */
+  net: number;
+  /** Ahorro real registrado; null si no se capturó. */
+  real: number | null;
+  planAccumulated: number;
+  realAccumulated: number | null;
+}
+
+/**
+ * Balance de cada mes separado en personal y negocio, para leerlo sin abrir
+ * el desglose. El real solo existe como total: no se captura por contexto.
+ */
+export function computeMonthBalances(
+  months: PlanMonth[],
+  progress: MonthProgress[],
+): MonthBalance[] {
+  return months.map((month) => {
+    const tracked = progress[month.month];
+    const personalIncome = month.incomeByContext.PERSONAL;
+    const personalSpend = month.expensesByContext.PERSONAL;
+    const businessIncome = month.incomeByContext.BUSINESS;
+    const businessSpend = month.expensesByContext.BUSINESS;
+    return {
+      month: month.month,
+      personalIncome,
+      personalSpend,
+      personalBalance: roundMoney(personalIncome - personalSpend),
+      businessIncome,
+      businessSpend,
+      businessBalance: roundMoney(businessIncome - businessSpend),
+      net: month.net,
+      real: tracked?.real ?? null,
+      planAccumulated: month.accumulated,
+      realAccumulated: tracked?.realAccumulated ?? null,
+    };
+  });
+}
+
 export function summarizeProgress(progress: MonthProgress[]): ProgressSummary {
   const tracked = progress.filter((item) => item.real !== null);
   const planToDate = sum(tracked.map((item) => item.plan));

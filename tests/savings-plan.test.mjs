@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   computeMilestoneProgress,
+  computeMonthBalances,
   computeMonthProgress,
   computePlanMonths,
   evaluateFinancialCut,
@@ -329,4 +330,35 @@ test("milestones of a year that has not started have no real money yet", () => {
   assert.equal(a.current, null);
   assert.equal(a.projected, 150_000);
   assert.equal(a.status, "ON_TRACK");
+});
+
+test("month balances split the plan into personal and business", () => {
+  const plan = normalizeSavingsPlan(
+    {
+      schemaVersion: 2,
+      initialSavings: 1000,
+      incomeSources: [
+        { id: "a", name: "Sueldo", values: months([25000, 25000]), context: "PERSONAL" },
+        { id: "b", name: "Operación", values: months([8000, 0]), context: "BUSINESS" },
+      ],
+      expenseLines: [
+        { id: "p", name: "Vida", group: "PERSONAL", context: "PERSONAL", values: months([12000, 12000]) },
+        { id: "d", name: "Tarjeta", group: "DEBT", context: "PERSONAL", values: months([3000, 0]) },
+        { id: "n", name: "Pauta", group: "BUSINESS", context: "BUSINESS", values: months([14250, 14250]) },
+      ],
+      actualSavingsValues: months([-500]),
+    },
+    2027,
+  );
+  const planMonths = computePlanMonths(plan);
+  const balances = computeMonthBalances(planMonths, computeMonthProgress(plan, planMonths, 1));
+
+  assert.equal(balances[0].personalBalance, 10000); // 25,000 − 12,000 − 3,000
+  assert.equal(balances[0].businessBalance, -6250); // 8,000 − 14,250
+  assert.equal(balances[0].net, 3750);
+  assert.equal(balances[0].personalBalance + balances[0].businessBalance, balances[0].net);
+  assert.equal(balances[0].real, -500);
+  assert.equal(balances[1].businessBalance, -14250);
+  assert.equal(balances[1].real, null);
+  assert.equal(balances[0].realAccumulated, 500);
 });
