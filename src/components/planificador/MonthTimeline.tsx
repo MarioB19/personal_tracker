@@ -105,8 +105,10 @@ export function MonthTimeline({
                 </button>
               </div>
               {expanded ? (
-                <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 border-t border-white/[0.04] bg-black/20 px-4 py-3 text-[13px] sm:grid-cols-4 sm:px-5">
+                <dl className="grid grid-cols-2 gap-x-6 gap-y-1.5 border-t border-white/[0.04] bg-black/20 px-4 py-3 text-[13px] sm:grid-cols-3 sm:px-5">
                   {[
+                    ["Personal", month.incomeByContext.PERSONAL - month.expensesByContext.PERSONAL, month.incomeByContext.PERSONAL - month.expensesByContext.PERSONAL < 0 ? "text-rose-300" : "text-zinc-100"],
+                    ["Negocio", month.incomeByContext.BUSINESS - month.expensesByContext.BUSINESS, month.incomeByContext.BUSINESS - month.expensesByContext.BUSINESS < 0 ? "text-rose-300" : "text-zinc-100"],
                     ["Ingresos", month.income, "text-emerald-300"],
                     ["Gastos", month.spend, "text-rose-300"],
                     ["Apartado", month.reserved, "text-sky-300"],

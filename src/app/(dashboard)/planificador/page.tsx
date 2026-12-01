@@ -24,6 +24,7 @@ import { monthInMexicoCity } from "@/lib/time/month";
 import { cn, formatCurrency } from "@/lib/utils";
 import {
   computeMilestoneProgress,
+  computeMonthBalances,
   computeMonthProgress,
   computePlanMonths,
   evaluateFinancialCut,
@@ -53,7 +54,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StatCard } from "@/components/ui/StatCard";
 import { PlanLineTable } from "@/components/planificador/PlanLineTable";
-import { ProgressChart } from "@/components/planificador/ProgressChart";
+import { BalanceChart } from "@/components/planificador/BalanceChart";
 import { MonthTimeline } from "@/components/planificador/MonthTimeline";
 import { Disclosure } from "@/components/ui/Disclosure";
 import { MoneyInput } from "@/components/ui/MoneyInput";
@@ -336,7 +337,7 @@ export default function PlanificadorPage() {
         icon={PiggyBank}
         tone="emerald"
         title="Planificador"
-        subtitle="Tu ahorro mes a mes: lo que planeaste contra lo que de verdad pasó"
+        subtitle="Tu balance mes a mes, personal y del negocio: lo planeado contra lo que de verdad pasó"
         actions={
           <>
             <SegmentedControl
@@ -412,18 +413,7 @@ export default function PlanificadorPage() {
         />
       </div>
 
-      <section className="surface p-4 sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-zinc-100">Ahorro planeado vs. real</h2>
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-zinc-600" />Plan del mes</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-400" />Real del mes</span>
-            <span className="flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-amber-400" />Acumulado plan</span>
-            <span className="flex items-center gap-1.5"><span className="h-0.5 w-4 bg-sky-400" />Acumulado real</span>
-          </div>
-        </div>
-        <ProgressChart progress={progress} />
-      </section>
+      <BalanceChart balances={computeMonthBalances(months, progress)} currentMonth={progressMonth} />
 
       <MonthTimeline
         progress={progress}
